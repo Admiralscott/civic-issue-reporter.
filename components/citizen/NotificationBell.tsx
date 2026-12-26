@@ -10,19 +10,21 @@ export default function NotificationBell({ userId }: { userId: string }) {
   useEffect(() => {
     const supabase = createClient()
 
-    supabase
+    const loadUnread = () => supabase
       .from('notifications')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
       .is('read_at', null)
       .then(({ count }) => setUnread(count ?? 0))
 
+    loadUnread()
+
     const ch = supabase
       .channel('bell-' + userId)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-        () => setUnread(n => n + 1)
+        () => loadUnread()
       )
       .subscribe()
 

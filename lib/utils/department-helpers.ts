@@ -116,7 +116,7 @@ export interface DepartmentTheme {
  * - Water & Utilities: Sky Blue (#3498db)
  * - Public Safety: Vibrant Orange (#ff851b)
  * - Sanitation: Olive/Fresh Green (#8bc34a)
- * - Road & Infra: Copper/Rust (#d35400)
+ * - Road & Infra: Red (#dc2626)
  */
 export function getDepartmentTheme(deptIdentifier?: string | null): DepartmentTheme {
   const key = (deptIdentifier || '').toLowerCase()
@@ -194,17 +194,17 @@ export function getDepartmentTheme(deptIdentifier?: string | null): DepartmentTh
     }
   }
 
-  // 4. Road & Infra (Copper / Rust: #d35400)
+  // 4. Road & Infra (Red: #dc2626)
   if (
     key.includes('road') ||
     key.includes('infra') ||
     key === 'a0241d48-0fe8-4e3f-aceb-16a65dea7d9b' ||
     key === 'dept-roads'
   ) {
-    const color = '#d35400'
-    const colorDark = '#78281f'
-    const bgLight = '#fbeee6'
-    const borderLight = '#edbb99'
+    const color = '#dc2626'
+    const colorDark = '#991b1b'
+    const bgLight = '#fef2f2'
+    const borderLight = '#fecaca'
     return {
       name: 'Road & Infra',
       color,

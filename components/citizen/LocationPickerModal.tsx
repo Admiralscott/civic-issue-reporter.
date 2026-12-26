@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { X, Check } from 'lucide-react'
 
 interface LocationPickerModalProps {
@@ -15,25 +15,27 @@ export default function LocationPickerModal({
   onClose,
 }: LocationPickerModalProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<import('leaflet').Map | null>(null)
   const selectedLocRef = useRef<{ lat: number; lng: number } | null>(initialLocation)
   const selectedAddressRef = useRef<string>('')
+  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(initialLocation)
 
   useEffect(() => {
     if (!containerRef.current) return
 
-    let map: import('leaflet').Map | null = null
     let marker: import('leaflet').Marker
 
     async function init() {
       const L = (await import('leaflet')).default
 
       if (!containerRef.current) return
-      if ((containerRef.current as any)._leaflet_id) return
+      if (mapRef.current) return
 
       const defaultLat = initialLocation?.lat ?? 9.5100
       const defaultLng = initialLocation?.lng ?? 77.6322
 
-      map = L.map(containerRef.current, { zoomControl: true }).setView([defaultLat, defaultLng], 14)
+      const map = L.map(containerRef.current, { zoomControl: true }).setView([defaultLat, defaultLng], 14)
+      mapRef.current = map
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap',
@@ -52,6 +54,8 @@ export default function LocationPickerModal({
 
       const updateAddress = async (lat: number, lng: number) => {
         selectedLocRef.current = { lat, lng }
+        setSelectedLocation({ lat, lng })
+        selectedAddressRef.current = `${lat.toFixed(5)}, ${lng.toFixed(5)}`
         try {
           const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`, {
             headers: { 'Accept-Language': 'en' },
@@ -76,50 +80,60 @@ export default function LocationPickerModal({
         updateAddress(pt.lat, pt.lng)
       })
 
-      setTimeout(() => map?.invalidateSize(), 200)
+      map.whenReady(() => {
+        map.invalidateSize()
+        window.setTimeout(() => map.invalidateSize(), 300)
+      })
     }
 
     init()
 
     return () => {
-      if (map) {
-        map.remove()
-        map = null
+      if (mapRef.current) {
+        mapRef.current.remove()
+        mapRef.current = null
       }
     }
   }, [initialLocation])
 
   const handleConfirm = () => {
     if (selectedLocRef.current) {
-      onSelectLocation(selectedLocRef.current, selectedAddressRef.current)
+      onSelectLocation(selectedLocRef.current, selectedAddressRef.current || `${selectedLocRef.current.lat.toFixed(5)}, ${selectedLocRef.current.lng.toFixed(5)}`)
     }
     onClose()
   }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-xl border border-gray-200 flex flex-col max-h-[90vh]">
+      <div className="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-xl border border-gray-200 flex flex-col max-h-[calc(100vh-2rem)]">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <div>
             <h3 className="font-bold text-gray-900 text-base sm:text-lg">Pick Location on Map</h3>
-            <p className="text-xs text-gray-500">Click or drag the pin to set the exact issue location</p>
+          <p className="text-xs text-gray-500">Click anywhere or drag the pin to set the exact issue location</p>
           </div>
           <button onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="relative flex-1 min-h-[360px]">
-          <div ref={containerRef} className="absolute inset-0 w-full h-full" />
+        <div className="relative w-full h-[min(420px,calc(100vh-12rem))] min-h-[260px] shrink-0">
+          <div ref={containerRef} className="w-full h-full pointer-events-auto" />
         </div>
 
-        <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
+        <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between gap-2">
+          <span className="text-[11px] text-gray-500">
+            {selectedLocation
+              ? `Selected: ${selectedLocation.lat.toFixed(5)}, ${selectedLocation.lng.toFixed(5)}`
+              : 'Click the map to select a location'}
+          </span>
+          <div className="flex gap-2">
           <button onClick={onClose} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-sm font-medium hover:bg-white">
             Cancel
           </button>
-          <button onClick={handleConfirm} className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 flex items-center gap-1.5">
+          <button onClick={handleConfirm} disabled={!selectedLocation} className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5">
             <Check className="w-4 h-4" /> Confirm Location
           </button>
+          </div>
         </div>
       </div>
     </div>

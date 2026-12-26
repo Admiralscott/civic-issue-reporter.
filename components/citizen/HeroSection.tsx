@@ -46,7 +46,7 @@ export default function HeroSection() {
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs border border-white/25 text-amber-200 text-[11px] font-bold uppercase tracking-widest mb-5">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Official Municipal Citizen Portal</span>
+              <span>Official Citizen Portal</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08]">

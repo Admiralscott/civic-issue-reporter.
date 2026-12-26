@@ -240,7 +240,10 @@ export default function DepartmentCardList({
               style={theme.cardStyle}
               className="group bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition duration-150 cursor-pointer"
             >
-              <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div
+                style={{ backgroundColor: theme.color }}
+                className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-[filter] group-hover:brightness-95"
+              >
                 {/* Left side: Icon, Department Name, Zone, Description, Categories */}
                 <div className="flex items-start gap-3.5">
                   <div
@@ -251,17 +254,17 @@ export default function DepartmentCardList({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-lg font-bold text-gray-900 transition">
+                      <h2 className="text-lg font-bold text-white transition">
                         {dept.name}
                       </h2>
                       {dept.zone && (
-                        <span className="text-xs font-semibold bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full capitalize">
+                        <span className="text-xs font-semibold bg-white/20 text-white px-2.5 py-0.5 rounded-full capitalize">
                           {dept.zone}
                         </span>
                       )}
                     </div>
                     {dept.description && (
-                      <p className="text-xs text-gray-500 mt-1">{dept.description}</p>
+                      <p className="text-xs text-white/90 mt-1">{dept.description}</p>
                     )}
                     <div className="flex flex-wrap gap-1.5 mt-2.5">
                       {dept.categories?.map((cat) => (
@@ -291,8 +294,8 @@ export default function DepartmentCardList({
                       {stats.fixed} Fixed
                     </div>
                   </div>
-                  <div className="p-2 text-gray-400 rounded-lg transition">
-                    <ChevronRight className="w-5 h-5 text-gray-400 group-hover:translate-x-0.5 transition" />
+                  <div className="p-2 text-white/80 rounded-lg transition">
+                    <ChevronRight className="w-5 h-5 text-white group-hover:translate-x-0.5 transition" />
                   </div>
                 </div>
               </div>

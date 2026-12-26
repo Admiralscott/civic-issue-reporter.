@@ -36,15 +36,15 @@ const THEME_CLASSES = {
     logo: 'text-white',
   },
   orange: {
-    bar: 'bg-orange-600 text-white',
-    active: 'bg-orange-700 text-white',
-    hover: 'hover:bg-orange-500/50 text-orange-50',
+    bar: 'bg-[#172B4D] text-white shadow-lg',
+    active: 'bg-[#ED1C2E] text-white font-bold',
+    hover: 'hover:bg-white/15 text-white/90',
     logo: 'text-white',
   },
   purple: {
-    bar: 'bg-purple-700 text-white',
-    active: 'bg-purple-800 text-white',
-    hover: 'hover:bg-purple-600/50 text-purple-50',
+    bar: 'bg-[#172B4D]/95 backdrop-blur-md text-white shadow-lg',
+    active: 'bg-white text-[#172B4D] font-bold shadow-sm',
+    hover: 'hover:bg-white/15 text-white/90',
     logo: 'text-white',
   },
 }
@@ -114,12 +114,12 @@ export default function Navigation({ theme = 'terracotta' }: NavProps) {
                 )}
                 <span>CIVIC SERVICE</span>
                 {role === 'admin' && (
-                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold bg-amber-400 text-purple-950 px-2.5 py-0.5 rounded-md tracking-wide normal-case ml-1 shadow-xs">
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold bg-[#8ED081] text-[#172B4D] px-2.5 py-0.5 rounded-full tracking-wide normal-case ml-1 shadow-xs">
                     🇮🇳 Govt Executive Portal
                   </span>
                 )}
                 {role === 'department' && (
-                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold bg-amber-400 text-orange-950 px-2.5 py-0.5 rounded-md tracking-wide normal-case ml-1 shadow-xs">
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold bg-[#ED1C2E] text-white px-2.5 py-0.5 rounded-full tracking-wide normal-case ml-1 shadow-xs">
                     🏛️ Department Portal
                   </span>
                 )}

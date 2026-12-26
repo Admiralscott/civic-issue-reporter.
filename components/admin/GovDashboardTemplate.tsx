@@ -51,10 +51,10 @@ export default function GovDashboardTemplate({
   return (
     <div className="space-y-6 font-sans">
       {/* Sub-header Breadcrumb Bar */}
-      <div className="flex items-center justify-between bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm text-sm">
+      <div className="flex items-center justify-between bg-white px-5 py-4 rounded-2xl border border-slate-200 shadow-sm text-sm">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-bold text-gray-800">Dashboard</span>
-          <span className="text-gray-400 font-light text-xs">Biometric &amp; Civic Issue Management System</span>
+          <span className="text-2xl font-black tracking-tight text-[#172B4D]">Command Center</span>
+          <span className="text-slate-400 font-medium text-xs">Civic service operations &amp; community impact</span>
         </div>
         <div className="flex items-center gap-1 text-xs text-gray-500 font-medium">
           <Building2 className="w-3.5 h-3.5" /> Dashboard
@@ -64,7 +64,7 @@ export default function GovDashboardTemplate({
       {/* Top 4 Solid Colored Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Bright Blue - Total Reports */}
-        <div className="bg-[#3498db] rounded-lg text-white shadow-md overflow-hidden flex flex-col justify-between relative">
+        <div className="bg-[#2F6BBA] rounded-2xl text-white shadow-lg overflow-hidden flex flex-col justify-between relative">
           <div className="p-4 flex items-start justify-between">
             <div>
               <p className="text-4xl font-extrabold tracking-tight">{metrics.totalReports}</p>
@@ -85,7 +85,7 @@ export default function GovDashboardTemplate({
         </div>
 
         {/* Card 2: Orange - Registered Citizens */}
-        <div className="bg-[#ff851b] rounded-lg text-white shadow-md overflow-hidden flex flex-col justify-between relative">
+        <div className="bg-[#E7A23B] rounded-2xl text-[#172B4D] shadow-lg overflow-hidden flex flex-col justify-between relative">
           <div className="p-4 flex items-start justify-between">
             <div>
               <p className="text-4xl font-extrabold tracking-tight">{metrics.totalCitizens}</p>
@@ -93,16 +93,16 @@ export default function GovDashboardTemplate({
             </div>
             <Users className="w-14 h-14 opacity-20 absolute right-3 top-3" />
           </div>
-          <Link
-            href="/departments"
-            className="bg-black/15 hover:bg-black/25 px-4 py-2 text-xs font-medium flex items-center justify-center gap-1 transition text-white/90"
+          <button
+            type="button"
+            className="bg-black/15 hover:bg-black/25 px-4 py-2 text-xs font-medium flex items-center justify-center gap-1 transition text-white/90 w-full"
           >
             More info <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
+          </button>
         </div>
 
         {/* Card 3: Olive / Green - Resolved Issues */}
-        <div className="bg-[#8bc34a] rounded-lg text-white shadow-md overflow-hidden flex flex-col justify-between relative">
+        <div className="bg-[#8ED081] rounded-2xl text-[#172B4D] shadow-lg overflow-hidden flex flex-col justify-between relative">
           <div className="p-4 flex items-start justify-between">
             <div>
               <p className="text-4xl font-extrabold tracking-tight">{metrics.resolvedToday}</p>
@@ -120,7 +120,7 @@ export default function GovDashboardTemplate({
         </div>
 
         {/* Card 4: Copper / Brown - Active Departments */}
-        <div className="bg-[#d35400] rounded-lg text-white shadow-md overflow-hidden flex flex-col justify-between relative">
+        <div className="bg-[#172B4D] rounded-2xl text-white shadow-lg overflow-hidden flex flex-col justify-between relative">
           <div className="p-4 flex items-start justify-between">
             <div>
               <p className="text-4xl font-extrabold tracking-tight">{metrics.activeDepartments}</p>
@@ -140,7 +140,7 @@ export default function GovDashboardTemplate({
       {/* Main Charts & Breakdown Section (2-Column Grid) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Card: Issue Activity Chart */}
-        <div className="bg-white rounded-lg border border-gray-200 shadow-md p-4 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
             <div className="flex items-center gap-2 text-gray-700 font-bold text-sm">
               <TrendingUp className="w-4 h-4 text-blue-600" /> Issue Activity Trend
@@ -155,8 +155,8 @@ export default function GovDashboardTemplate({
               <AreaChart data={activityData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3498db" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#3498db" stopOpacity={0.05} />
+                    <stop offset="5%" stopColor="#2F6BBA" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#2F6BBA" stopOpacity={0.05} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -169,7 +169,7 @@ export default function GovDashboardTemplate({
                 <Area
                   type="monotone"
                   dataKey="count"
-                  stroke="#3498db"
+                  stroke="#2F6BBA"
                   strokeWidth={3}
                   fillOpacity={1}
                   fill="url(#blueGrad)"
@@ -181,7 +181,7 @@ export default function GovDashboardTemplate({
         </div>
 
         {/* Right Card: Resolution & Breakdown Meters */}
-        <div className="bg-white rounded-lg border border-gray-200 shadow-md p-4 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
             <div className="flex items-center gap-2 text-gray-700 font-bold text-sm">
               <CheckCircle2 className="w-4 h-4 text-green-600" /> Resolution &amp; System Metrics
@@ -216,7 +216,7 @@ export default function GovDashboardTemplate({
           <div className="grid grid-cols-3 gap-2 border-t border-gray-100 pt-4 text-center">
             {/* Meter 1 */}
             <div>
-              <div className="w-14 h-14 mx-auto rounded-full border-4 border-[#8bc34a] flex items-center justify-center font-extrabold text-xs text-gray-800 shadow-inner">
+              <div className="w-14 h-14 mx-auto rounded-full border-4 border-[#8ED081] flex items-center justify-center font-extrabold text-xs text-gray-800 shadow-inner">
                 {metrics.resolutionRate}%
               </div>
               <p className="text-[11px] font-semibold text-gray-600 mt-1">Resolution Rate</p>
@@ -224,7 +224,7 @@ export default function GovDashboardTemplate({
 
             {/* Meter 2 */}
             <div>
-              <div className="w-14 h-14 mx-auto rounded-full border-4 border-[#ff851b] flex items-center justify-center font-extrabold text-xs text-gray-800 shadow-inner">
+              <div className="w-14 h-14 mx-auto rounded-full border-4 border-[#E7A23B] flex items-center justify-center font-extrabold text-xs text-gray-800 shadow-inner">
                 {metrics.slaOnTimeRate}%
               </div>
               <p className="text-[11px] font-semibold text-gray-600 mt-1">SLA On-Time Rate</p>
@@ -232,7 +232,7 @@ export default function GovDashboardTemplate({
 
             {/* Meter 3 */}
             <div>
-              <p className="text-xl font-extrabold text-[#3498db] mt-2">{metrics.avgResolutionHours} <span className="text-xs text-gray-500">hrs</span></p>
+              <p className="text-xl font-extrabold text-[#2F6BBA] mt-2">{metrics.avgResolutionHours} <span className="text-xs text-gray-500">hrs</span></p>
               <p className="text-[11px] font-semibold text-gray-600 mt-1">Avg Response Time</p>
             </div>
           </div>

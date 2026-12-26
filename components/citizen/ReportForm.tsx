@@ -302,6 +302,21 @@ export default function ReportForm() {
         console.info('[ReportForm] Report inserted successfully, id:', inserted?.id, 'dept_id:', deptId)
       }
 
+      // Give the submitting citizen immediate confirmation in the notification centre.
+      // This is best-effort so a notification policy/config issue never blocks a report.
+      if (inserted?.id) {
+        const { error: notificationError } = await supabase.from('notifications').insert({
+          user_id: userId,
+          report_id: inserted.id,
+          type: 'status_update',
+          title: 'Report submitted successfully',
+          body: `${reportTitle} was received and is awaiting department review.`,
+        })
+        if (notificationError) {
+          console.warn('[ReportForm] Notification insert failed:', notificationError.message)
+        }
+      }
+
       setSuccess(true)
     } catch (err: any) {
       setError(err?.message ?? 'Failed to submit. Try again.')

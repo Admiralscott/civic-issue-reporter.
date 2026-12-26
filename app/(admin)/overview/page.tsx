@@ -55,10 +55,10 @@ export default async function OverviewPage({
   })
 
   const progressBars = [
-    { label: 'Resolved Issues', current: resolvedCount, total: totalReports ?? 10, color: '#8bc34a' },
-    { label: 'In Progress Issues', current: inProgressCount, total: totalReports ?? 10, color: '#3498db' },
-    { label: 'Pending Issues', current: pendingCount, total: totalReports ?? 10, color: '#ff851b' },
-    { label: 'Active Departments', current: activeDepts ?? 4, total: 10, color: '#d35400' },
+    { label: 'Resolved Issues', current: resolvedCount, total: totalReports ?? 10, color: '#8ED081' },
+    { label: 'In Progress Issues', current: inProgressCount, total: totalReports ?? 10, color: '#2F6BBA' },
+    { label: 'Pending Issues', current: pendingCount, total: totalReports ?? 10, color: '#E7A23B' },
+    { label: 'Active Departments', current: activeDepts ?? 4, total: 10, color: '#172B4D' },
   ]
 
   return (

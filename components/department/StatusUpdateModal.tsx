@@ -73,6 +73,9 @@ export default function StatusUpdateModal({
         throw new Error(result.error ?? 'Failed to update status')
       }
 
+      if (result.notificationError) {
+        setError(result.notificationError)
+      }
       setSuccess(true)
       setTimeout(() => {
         router.refresh()

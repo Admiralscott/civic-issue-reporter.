@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { getClientUser } from '@/lib/client-auth'
 import StatusBadge from '@/components/shared/StatusBadge'
 import { CATEGORY_EMOJI } from '@/lib/utils/constants'
 import { formatDistanceToNow } from '@/lib/utils/date'
@@ -29,13 +30,7 @@ export default function RecentReports() {
 
     try {
       const supabase = createClient()
-      const { data: { user }, error: authError } = await supabase.auth.getUser()
-
-      if (authError) {
-        setError(authError.message)
-        setReports([])
-        return
-      }
+      const user = await getClientUser()
 
       if (!user) {
         setError('Please sign in to view your recent reports.')
@@ -46,7 +41,6 @@ export default function RecentReports() {
       const { data, error: queryError } = await supabase
         .from('reports')
         .select('id, title, status, category, address, created_at')
-        .eq('citizen_id', user.id)
         .order('created_at', { ascending: false })
         .limit(3)
 
@@ -83,7 +77,7 @@ export default function RecentReports() {
               Recent Activity
             </p>
             <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight mt-0.5">
-              Your Latest Reports
+              Latest Community Reports
             </h2>
           </div>
           <Link

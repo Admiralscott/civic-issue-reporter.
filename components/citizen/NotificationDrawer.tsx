@@ -26,7 +26,7 @@ export default function NotificationDrawer({
 
   useEffect(() => {
     const supabase = createClient()
-    supabase
+    const loadNotifications = () => supabase
       .from('notifications')
       .select('*')
       .eq('user_id', userId)
@@ -36,6 +36,14 @@ export default function NotificationDrawer({
         setItems(data ?? [])
         setLoading(false)
       })
+
+    loadNotifications()
+    const channel = supabase
+      .channel('drawer-notifications-' + userId)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, loadNotifications)
+      .subscribe()
+
+    return () => { supabase.removeChannel(channel) }
   }, [userId])
 
   async function markAllRead() {

@@ -76,7 +76,7 @@ export async function POST(
     // Verify report existence & department ownership
     const { data: report, error: reportErr } = await admin
       .from('reports')
-      .select('id, assigned_dept_id, departments(name)')
+      .select('id, citizen_id, title, status, assigned_dept_id, departments(name)')
       .eq('id', params.id)
       .maybeSingle()
 
@@ -137,7 +137,26 @@ export async function POST(
       note: note || null,
     })
 
-    return NextResponse.json({ success: true })
+    let notificationError: string | undefined
+    if (report.citizen_id && report.status !== new_status) {
+      const statusLabel = new_status.replace('_', ' ')
+      const isResolved = new_status === 'resolved' || new_status === 'closed'
+      const { error } = await admin.from('notifications').insert({
+        user_id: report.citizen_id,
+        type: isResolved ? 'resolved' : 'status_update',
+        title: new_status === 'in_progress' ? 'Work In Progress' : `Report ${statusLabel}`,
+        body: `Your report "${report.title}" is now ${statusLabel}.`,
+      })
+
+      if (error) {
+        console.error('[ReportStatus] Notification insert failed:', error.message)
+        notificationError = 'The report status was updated, but the citizen notification could not be sent.'
+      }
+    } else if (!report.citizen_id) {
+      notificationError = 'The report status was updated, but no citizen account is linked to receive a notification.'
+    }
+
+    return NextResponse.json({ success: true, notificationError })
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message ?? 'An unexpected error occurred while updating status.' },

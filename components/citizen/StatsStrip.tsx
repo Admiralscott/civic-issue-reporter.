@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { getClientUser } from '@/lib/client-auth'
 import { FileText, CheckCircle2, Clock, AlertCircle, RefreshCw } from 'lucide-react'
 
 interface Stats {
@@ -23,15 +24,10 @@ export default function StatsStrip() {
 
     try {
       const supabase = createClient()
-      const { data: { user }, error: authError } = await supabase.auth.getUser()
+      const user = await getClientUser()
+      
 
       if (currentRequestId !== requestId.current) return
-
-      if (authError) {
-        setError(authError.message)
-        setStats(null)
-        return
-      }
 
       if (!user) {
         setError('Please sign in to view your report statistics.')
@@ -42,7 +38,6 @@ export default function StatsStrip() {
       const { data, count, error: queryError } = await supabase
         .from('reports')
         .select('status', { count: 'exact' })
-        .eq('citizen_id', user.id)
 
       if (currentRequestId !== requestId.current) return
 
@@ -127,7 +122,7 @@ export default function StatsStrip() {
               Your Impact
             </p>
             <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight mt-0.5">
-              My Civic Report Summary
+              Community Report Summary
             </h2>
           </div>
           {!loading && error && (
