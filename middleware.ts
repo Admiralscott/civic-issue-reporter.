@@ -164,6 +164,7 @@ export async function middleware(request: NextRequest) {
 
   // 7. Route Scoping & Authorization
   const isCitizenRoute =
+    pathname.startsWith('/home') ||
     pathname.startsWith('/report') ||
     pathname.startsWith('/my-reports') ||
     pathname.startsWith('/map')
@@ -206,7 +207,7 @@ function getDefaultRoute(role: string, surface?: string): string {
     return '/auth/admin'
   }
   if (surface === 'citizen') {
-    return '/report'
+    return '/home'
   }
   switch (role) {
     case 'department':
@@ -214,7 +215,7 @@ function getDefaultRoute(role: string, surface?: string): string {
     case 'admin':
       return '/overview'
     default:
-      return '/report'
+      return '/home'
   }
 }
 

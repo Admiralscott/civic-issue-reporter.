@@ -37,7 +37,7 @@ export default async function MyReportsPage() {
   }
 
   return (
-    <div>
+    <div className="min-h-[calc(100vh-3.5rem)] bg-[#F5F1E8] px-4 py-6 sm:px-8 lg:px-12">
       {/* Query error banner — shown when the DB query itself fails */}
       {queryError && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-2xl text-xs font-semibold text-red-800 flex items-center justify-between shadow-xs">
@@ -49,14 +49,14 @@ export default async function MyReportsPage() {
       {/* In-page Back button */}
       <div className="mb-4">
         <Link
-          href="/report"
+          href="/home"
           className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition shadow-xs"
         >
-          ← Back to Report Issue
+          ← Back to Home
         </Link>
       </div>
 
-      <div className="flex items-center justify-between mb-5">
+      <div className="max-w-6xl mx-auto flex items-center justify-between mb-5">
         <div>
           <h1 className="text-xl font-extrabold text-gray-900 tracking-wide uppercase">My Requests & Track Status</h1>
           <p className="text-xs text-gray-500 font-medium">Track your submitted issues & community resolution status</p>
@@ -70,7 +70,7 @@ export default async function MyReportsPage() {
         </Link>
       </div>
 
-      <MyReportsList allReports={allReports} userId={user.id} queryError={queryError} />
+      <div className="max-w-6xl mx-auto"><MyReportsList allReports={allReports} queryError={queryError} /></div>
     </div>
   )
 }

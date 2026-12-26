@@ -52,6 +52,13 @@ declare module 'lucide-react' {
   export const Map: LucideIcon
   export const Inbox: LucideIcon
   export const LayoutDashboard: LucideIcon
+  export const Home: LucideIcon
+  export const ClipboardCheck: LucideIcon
+  export const Wrench: LucideIcon
+  export const AlertCircle: LucideIcon
+  export const Droplets: LucideIcon
+  export const ShieldAlert: LucideIcon
+  export const Hammer: LucideIcon
 }
 
 declare module 'leaflet/dist/leaflet.css'

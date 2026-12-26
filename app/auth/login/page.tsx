@@ -39,7 +39,7 @@ export default function CitizenLoginPage() {
               full_name: 'Citizen Demo User',
             }
             document.cookie = `civic_demo_user=${encodeURIComponent(JSON.stringify(demoUser))}; path=/; max-age=86400; SameSite=Lax`
-            window.location.href = '/report'
+            window.location.href = '/home'
             return
           }
           setError(retry.error.message)
@@ -67,7 +67,7 @@ export default function CitizenLoginPage() {
         return
       }
 
-      window.location.href = '/report'
+      window.location.href = '/home'
     } catch {
       // Unhandled network exception -> Fall back to Citizen Demo session
       const demoUser = {
@@ -77,7 +77,7 @@ export default function CitizenLoginPage() {
         full_name: 'Citizen Demo User',
       }
       document.cookie = `civic_demo_user=${encodeURIComponent(JSON.stringify(demoUser))}; path=/; max-age=86400; SameSite=Lax`
-      window.location.href = '/report'
+      window.location.href = '/home'
     }
   }
 

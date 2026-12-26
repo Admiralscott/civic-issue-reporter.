@@ -373,7 +373,7 @@ export default function ReportForm() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {CATEGORY_CONFIG.map((item) => {
               const isSelected = category === item.value
 
@@ -392,14 +392,14 @@ export default function ReportForm() {
                         }
                       : undefined
                   }
-                  className={`flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-all text-left cursor-pointer active:scale-95 ${
+                  className={`group relative min-h-[126px] flex flex-col items-center justify-center gap-2 px-3 py-3 rounded-2xl border text-sm font-bold transition-all duration-300 text-center cursor-pointer active:scale-95 hover:-translate-y-1 hover:scale-[1.03] ${
                     isSelected
                       ? 'border-2 shadow-xs'
                       : 'border-gray-200 hover:border-gray-300 text-gray-700 bg-white hover:bg-gray-50/80 shadow-2xs'
                   }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-base flex-shrink-0">{item.emoji}</span>
+                  <div className="flex flex-col items-center gap-2 min-w-0">
+                    <span className={`text-5xl leading-none drop-shadow-sm transition-transform duration-300 ${isSelected ? 'animate-bounce' : 'group-hover:scale-110'}`} role="img" aria-label={item.label}>{item.emoji}</span>
                     <span className="truncate">{item.label}</span>
                   </div>
                   {isSelected && (

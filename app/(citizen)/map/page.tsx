@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import nextDynamic from 'next/dynamic'
 import { createClient } from '@/lib/supabase/server'
-import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -58,24 +57,14 @@ export default async function MapPage() {
   const inProgressCount = mapReports.filter((r) => ['in_progress', 'acknowledged'].includes((r.status || '').toLowerCase())).length
 
   return (
-    <div>
-      {/* In-page Back button */}
-      <div className="mb-4">
-        <Link
-          href="/report"
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition shadow-xs"
-        >
-          ← Back to Report Issue
-        </Link>
-      </div>
-
+    <div className="h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-white">
       {queryError && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-2xl text-xs font-semibold text-red-800">
+        <div className="absolute left-4 right-4 top-20 z-10 p-3 bg-red-50 border border-red-200 rounded-2xl text-xs font-semibold text-red-800">
           ⚠️ Unable to load live map reports: {queryError}. Check Supabase connection and RLS policies.
         </div>
       )}
 
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="absolute left-4 right-4 top-[7.5rem] z-10 hidden sm:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pointer-events-none">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Community Map</h1>
           <p className="text-gray-500 text-sm mt-1">
@@ -87,10 +76,10 @@ export default async function MapPage() {
         </div>
       </div>
 
-      <MapView reports={mapReports as any} />
+      <MapView reports={mapReports as any} fullScreen />
 
       {/* Color Legend */}
-      <div className="mt-4 flex flex-wrap gap-4 text-xs font-medium text-gray-600 bg-white p-3 rounded-xl border border-gray-200">
+      <div className="absolute bottom-4 left-4 z-10 hidden lg:flex flex-wrap gap-4 text-xs font-medium text-gray-600 bg-white/95 p-3 rounded-xl border border-gray-200 shadow-md">
         {[
           { color: '#ef4444', label: '🚨 Emergency' },
           { color: '#f97316', label: '⚡ Electrical' },

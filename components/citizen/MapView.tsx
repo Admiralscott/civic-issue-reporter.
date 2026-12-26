@@ -36,6 +36,7 @@ interface MapReport {
 
 interface MapViewProps {
   reports: MapReport[]
+  fullScreen?: boolean
 }
 
 /**
@@ -84,7 +85,7 @@ function parseLocation(report: any): { lat: number; lng: number } {
   return { lat: 9.5100 + ((hash % 100) - 50) * 0.0004, lng: 77.6322 + (((hash * 7) % 100) - 50) * 0.0004 }
 }
 
-export default function MapView({ reports: initialReports }: MapViewProps) {
+export default function MapView({ reports: initialReports, fullScreen = false }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<import('leaflet').Map | null>(null)
   const [reports, setReports] = useState<MapReport[]>(() =>
@@ -243,9 +244,11 @@ export default function MapView({ reports: initialReports }: MapViewProps) {
   }, [displayedReports])
 
   return (
-    <div className="space-y-3">
+    <div className={fullScreen ? 'relative h-full w-full' : 'space-y-3'}>
       {/* Active Status Filters & Realtime Status Indicator */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white p-2.5 rounded-xl border border-gray-200">
+      <div className={fullScreen
+        ? 'absolute left-14 right-4 top-4 z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white/95 p-2 rounded-xl border border-gray-200 shadow-md'
+        : 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white p-2.5 rounded-xl border border-gray-200'}>
         <div className="flex items-center gap-1.5 overflow-x-auto">
           <span className="text-xs font-semibold text-gray-500 mr-1">Filter:</span>
           <button
@@ -307,7 +310,9 @@ export default function MapView({ reports: initialReports }: MapViewProps) {
       </div>
 
       {/* Leaflet Map Canvas */}
-      <div ref={containerRef} className="w-full h-[65vh] min-h-[420px] rounded-2xl overflow-hidden border border-gray-200 shadow-md" />
+      <div ref={containerRef} className={fullScreen
+        ? 'w-full h-full overflow-hidden'
+        : 'w-full h-[65vh] min-h-[420px] rounded-2xl overflow-hidden border border-gray-200 shadow-md'} />
     </div>
   )
 }

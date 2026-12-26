@@ -40,6 +40,6 @@ export default async function Home() {
     const role = data?.role
     if (role === 'department') redirect('/queue')
     if (role === 'admin') redirect('/overview')
-    redirect('/report')
+    redirect('/home')
   }
 }
