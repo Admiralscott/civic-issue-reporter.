@@ -43,11 +43,20 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const host = request.headers.get('host') ?? ''
   const isPort3001 = host.includes(':3001') || request.nextUrl.port === '3001'
+  const normalizedHost = host.toLowerCase().split(':')[0]
+  // Match both stable production aliases and Vercel-generated preview hosts.
+  // The Citizen and Executive portals are separate Vercel projects but share
+  // this repository, so their hostnames must select the correct surface.
   const isCitizenVercelHost =
-    host.startsWith('civic-issue-reporter-') ||
-    host.includes('civic-issue-reporter-red.vercel.app') ||
-    host.includes('civic-issue-reporter-sepia.vercel.app')
-  const isAdminVercelHost = host.startsWith('civictrack-admin')
+    normalizedHost === 'civictrack-citizen.vercel.app' ||
+    normalizedHost.startsWith('civictrack-citizen-') ||
+    normalizedHost === 'civic-issue-reporter-red.vercel.app' ||
+    normalizedHost.startsWith('civic-issue-reporter-')
+  const isAdminVercelHost =
+    normalizedHost === 'civictrack-admin.vercel.app' ||
+    normalizedHost.startsWith('civictrack-admin-') ||
+    normalizedHost === 'civictrack-dashboard.vercel.app' ||
+    normalizedHost.startsWith('civictrack-dashboard-')
 
   // The Citizen and Executive portals share this repository but are deployed
   // separately. Vercel hostnames are authoritative so an admin env var cannot
