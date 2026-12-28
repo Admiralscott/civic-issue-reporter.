@@ -2,8 +2,7 @@
 
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils/cn'
 import {
   Home,
@@ -13,7 +12,6 @@ import {
   LayoutDashboard,
   Building2,
   BarChart3,
-  LogOut,
   MapPin as LogoIcon,
 } from 'lucide-react'
 import NotificationBell from '@/components/citizen/NotificationBell'
@@ -68,7 +66,6 @@ const LINKS = {
 
 export default function Navigation({ theme = 'terracotta' }: NavProps) {
   const pathname = usePathname()
-  const router = useRouter()
   const [userId, setUserId] = useState<string | null>(null)
 
   const role = theme === 'purple' ? 'admin' : theme === 'orange' ? 'department' : 'citizen'
@@ -83,15 +80,6 @@ export default function Navigation({ theme = 'terracotta' }: NavProps) {
       })
     }
   }, [isCitizen])
-
-  const handleLogout = async () => {
-    document.cookie = 'civic_demo_user=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
-    try {
-      const supabase = createClient()
-      await supabase.auth.signOut()
-    } catch {}
-    router.push(isCitizen ? '/auth/login' : '/auth/admin')
-  }
 
   return (
     <>
@@ -152,16 +140,6 @@ export default function Navigation({ theme = 'terracotta' }: NavProps) {
               {isCitizen && userId && (
                 <NotificationBell userId={userId} />
               )}
-              <button
-                onClick={handleLogout}
-                className={cn(
-                  'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer',
-                  t.hover
-                )}
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
             </div>
           </div>
         </div>
@@ -214,13 +192,6 @@ export default function Navigation({ theme = 'terracotta' }: NavProps) {
             <span>Map</span>
           </Link>
 
-          <button
-            onClick={handleLogout}
-            className="flex flex-col items-center gap-0.5 py-1 px-2 text-[10px] font-bold text-gray-500 hover:text-gray-900 transition cursor-pointer"
-          >
-            <LogOut className="w-5 h-5" />
-            <span>Logout</span>
-          </button>
         </div>
       )}
     </>
