@@ -31,6 +31,8 @@ export async function middleware(request: NextRequest) {
     user = null
   }
 
+  const supabaseUser = user
+
   const demoCookie = request.cookies.get('civic_demo_user')?.value
   if (!user && demoCookie) {
     try {
@@ -66,6 +68,12 @@ export async function middleware(request: NextRequest) {
     : isCitizenVercelHost
       ? 'citizen'
       : (process.env.NEXT_PUBLIC_APP_SURFACE || 'citizen')
+
+  // Never let the citizen/demo fallback authorize the executive portal.
+  // Admin access must come from a real Supabase session and database role.
+  if (surface === 'admin' && !supabaseUser) {
+    user = null
+  }
 
   // Allow static files and API routes without interference
   if (

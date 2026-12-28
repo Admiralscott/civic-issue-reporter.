@@ -13,8 +13,10 @@ import {
   Building2,
   BarChart3,
   MapPin as LogoIcon,
+  LogOut,
 } from 'lucide-react'
 import NotificationBell from '@/components/citizen/NotificationBell'
+import { createClient } from '@/lib/supabase/client'
 
 interface NavProps {
   theme?: 'blue' | 'orange' | 'purple' | 'terracotta'
@@ -72,6 +74,12 @@ export default function Navigation({ theme = 'terracotta' }: NavProps) {
   const links = LINKS[role] ?? LINKS.citizen
   const isCitizen = role === 'citizen'
   const t = THEME_CLASSES[theme] ?? THEME_CLASSES.terracotta
+
+  const handleLogout = async () => {
+    await createClient().auth.signOut()
+    document.cookie = 'civic_demo_user=; path=/; max-age=0; SameSite=Lax'
+    window.location.href = '/auth/admin'
+  }
 
   useEffect(() => {
     if (isCitizen) {
@@ -139,6 +147,17 @@ export default function Navigation({ theme = 'terracotta' }: NavProps) {
               )}
               {isCitizen && userId && (
                 <NotificationBell userId={userId} />
+              )}
+              {!isCitizen && (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-white/90 hover:bg-white/15 transition"
+                  aria-label="Log out"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="hidden sm:inline">Logout</span>
+                </button>
               )}
             </div>
           </div>
