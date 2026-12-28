@@ -29,7 +29,9 @@ export default async function Home() {
     if (role === 'admin') redirect('/overview')
     redirect('/auth/admin')
   } else {
-    if (!user) redirect('/auth/login')
+    // Citizen portal is publicly browseable; authentication is only needed
+    // for account-specific actions such as submitting a report.
+    if (!user) redirect('/home')
 
     const { data } = await supabase
       .from('users')

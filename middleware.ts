@@ -124,9 +124,13 @@ export async function middleware(request: NextRequest) {
 
   // 2. Root '/' route redirect based on portal surface & auth state
   if (pathname === '/') {
+    // The citizen portal is a public website. Visitors can browse it without
+    // creating an account; only the executive surface requires sign-in.
+    if (!user && surface === 'citizen') {
+      return redirectWithCookies(new URL('/home', request.url))
+    }
     if (!user) {
-      const targetLogin = surface === 'admin' ? '/auth/admin' : '/auth/login'
-      return redirectWithCookies(new URL(targetLogin, request.url))
+      return redirectWithCookies(new URL('/auth/admin', request.url))
     }
     const role = await getUserRole(user)
     const targetRoute = getDefaultRoute(role, surface)
@@ -147,7 +151,8 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // 4. Require authentication for protected routes
+  // 4. Citizen pages are public. Reporting actions can still ask for an
+  // account when they need to associate a submission with a citizen.
   if (!user) {
     const isExecutiveRoute =
       pathname.startsWith('/queue') ||
@@ -156,8 +161,10 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith('/analytics') ||
       pathname.startsWith('/reports/')
 
-    const targetLogin = (isExecutiveRoute || surface === 'admin') ? '/auth/admin' : '/auth/login'
-    return redirectWithCookies(new URL(targetLogin, request.url))
+    if (isExecutiveRoute || surface === 'admin') {
+      return redirectWithCookies(new URL('/auth/admin', request.url))
+    }
+    return response
   }
 
   // 5. Fetch user role for access control

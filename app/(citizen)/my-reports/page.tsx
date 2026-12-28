@@ -1,10 +1,8 @@
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
 import MyReportsList from '@/components/citizen/MyReportsList'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
-import { getCurrentUser } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -12,12 +10,7 @@ export const revalidate = 0
 export const metadata: Metadata = { title: 'My Requests' }
 
 export default async function MyReportsPage() {
-  const user = await getCurrentUser()
   const supabase = createClient()
-
-  if (!user) {
-    redirect('/auth/login')
-  }
 
   let allReports: any[] = []
   let queryError: string | null = null
