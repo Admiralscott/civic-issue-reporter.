@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { createClient } from '@/lib/supabase/server'
 import MyReportsList from '@/components/citizen/MyReportsList'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
@@ -10,24 +9,8 @@ export const revalidate = 0
 export const metadata: Metadata = { title: 'My Requests' }
 
 export default async function MyReportsPage() {
-  const supabase = createClient()
-
-  let allReports: any[] = []
-  let queryError: string | null = null
-
-  const { data: reports, error } = await supabase
-    .from('reports')
-    .select('*')
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    // Log the real Supabase error for diagnosis; show it in the UI in dev.
-    console.error('[MyReports] Supabase query failed:', error.code, error.message)
-    queryError = error.message
-    allReports = []
-  } else {
-    allReports = reports ?? []
-  }
+  const allReports: any[] = []
+  const queryError: string | null = null
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-[#F5F1E8] px-4 py-6 sm:px-8 lg:px-12">

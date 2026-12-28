@@ -44,3 +44,4 @@ fastapi-service/*.pyc
 fastapi-service/.venv/
 fastapi-service/venv/
 fastapi-service/*.pth
+.env*

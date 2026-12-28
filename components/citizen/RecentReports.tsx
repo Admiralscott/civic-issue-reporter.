@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { getClientUser } from '@/lib/client-auth'
+import { ensureAnonymousUser } from '@/lib/client-auth'
 import StatusBadge from '@/components/shared/StatusBadge'
 import { CATEGORY_EMOJI } from '@/lib/utils/constants'
 import { formatDistanceToNow } from '@/lib/utils/date'
@@ -30,17 +30,12 @@ export default function RecentReports() {
 
     try {
       const supabase = createClient()
-      const user = await getClientUser()
-
-      if (!user) {
-        setError('Please sign in to view your recent reports.')
-        setReports([])
-        return
-      }
+      const user = await ensureAnonymousUser()
 
       const { data, error: queryError } = await supabase
         .from('reports')
         .select('id, title, status, category, address, created_at')
+        .eq('citizen_id', user.id)
         .order('created_at', { ascending: false })
         .limit(3)
 

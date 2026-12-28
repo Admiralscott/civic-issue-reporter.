@@ -75,8 +75,8 @@ export default function Navigation({ theme = 'terracotta' }: NavProps) {
 
   useEffect(() => {
     if (isCitizen) {
-      import('@/lib/client-auth').then(({ getClientUser }) => {
-        getClientUser().then((u) => setUserId(u?.id ?? null))
+      import('@/lib/client-auth').then(({ ensureAnonymousUser }) => {
+        ensureAnonymousUser().then((u) => setUserId(u?.id ?? null)).catch(() => setUserId(null))
       })
     }
   }, [isCitizen])

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { ensureAnonymousUser } from '@/lib/client-auth'
 import type { Report } from '@/lib/types'
 import ReportCard from '@/components/citizen/ReportCard'
 
@@ -21,9 +22,16 @@ export default function MyReportsList({
 
   useEffect(() => {
     const supabase = createClient()
+    let active = true
+    ensureAnonymousUser().then(async (user) => {
+      const { data } = await supabase.from('reports').select('*').eq('citizen_id', user.id).order('created_at', { ascending: false })
+      if (active && data) setReports(data as Report[])
+    }).catch(() => undefined)
     const channel = supabase
       .channel('realtime_my_reports')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, (payload) => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, async (payload) => {
+        const user = await ensureAnonymousUser().catch(() => null)
+        if (!user || ((payload.new as any)?.citizen_id ?? (payload.old as any)?.citizen_id) !== user.id) return
         setReports((current) => {
           if (payload.eventType === 'INSERT') {
             const next = payload.new as Report
@@ -50,6 +58,7 @@ export default function MyReportsList({
       })
 
     return () => {
+      active = false
       supabase.removeChannel(channel)
     }
   }, [])

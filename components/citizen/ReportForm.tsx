@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { createClient } from '@/lib/supabase/client'
+import { ensureAnonymousUser } from '@/lib/client-auth'
 import { enqueueReport, isOnline } from '@/lib/utils/offline-queue'
 import { formatSnakeCase } from '@/lib/utils/constants'
 import { MapPin, Camera, Loader2, CheckCircle, WifiOff, Map as MapIcon, X, Check } from 'lucide-react'
@@ -248,14 +249,7 @@ export default function ReportForm() {
     }
 
     try {
-      const { getClientUser } = await import('@/lib/client-auth')
-      const user = await getClientUser()
-
-      if (!user?.id || user.id === 'demo-citizen-id') {
-        setError('You must be signed in to submit a report. Please log in and try again.')
-        setLoading(false)
-        return
-      }
+      const user = await ensureAnonymousUser()
       const userId = user.id
       const photoUrls: string[] = []
       const supabase = createClient()

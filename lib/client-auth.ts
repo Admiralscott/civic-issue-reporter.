@@ -36,3 +36,30 @@ export async function getClientUser() {
   // No session and no demo cookie — return null so callers can handle unauthenticated state.
   return null
 }
+
+let anonymousSessionPromise: Promise<any> | null = null
+
+export async function ensureAnonymousUser() {
+  const supabase = createClient()
+  const { data: existing } = await supabase.auth.getSession()
+  if (existing.session?.user) {
+    await ensureCitizenProfile(existing.session.user.id)
+    return existing.session.user
+  }
+  if (!anonymousSessionPromise) {
+    anonymousSessionPromise = (async () => {
+      const { data, error } = await supabase.auth.signInAnonymously()
+      if (error || !data.user) throw error ?? new Error('Unable to create a secure citizen session.')
+      await ensureCitizenProfile(data.user.id)
+      return data.user
+    })().finally(() => { anonymousSessionPromise = null })
+  }
+  return anonymousSessionPromise
+}
+
+async function ensureCitizenProfile(id: string) {
+  const { error } = await createClient().from('users').upsert(
+    { id, role: 'citizen' }, { onConflict: 'id', ignoreDuplicates: true }
+  )
+  if (error) throw error
+}
