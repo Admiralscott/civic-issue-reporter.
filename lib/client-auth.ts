@@ -40,14 +40,14 @@ export async function getClientUser() {
 let anonymousSessionPromise: Promise<any> | null = null
 
 export async function ensureAnonymousUser() {
-  const supabase = createClient()
-  const { data: existing } = await supabase.auth.getSession()
-  if (existing.session?.user) {
-    await ensureCitizenProfile(existing.session.user.id)
-    return existing.session.user
-  }
   if (!anonymousSessionPromise) {
     anonymousSessionPromise = (async () => {
+      const supabase = createClient()
+      const { data: existing } = await supabase.auth.getSession()
+      if (existing.session?.user) {
+        await ensureCitizenProfile(existing.session.user.id)
+        return existing.session.user
+      }
       const { data, error } = await supabase.auth.signInAnonymously()
       if (error || !data.user) throw error ?? new Error('Unable to create a secure citizen session.')
       await ensureCitizenProfile(data.user.id)

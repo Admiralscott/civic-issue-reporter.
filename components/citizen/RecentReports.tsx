@@ -35,7 +35,6 @@ export default function RecentReports() {
       const { data, error: queryError } = await supabase
         .from('reports')
         .select('id, title, status, category, address, created_at')
-        .eq('citizen_id', user.id)
         .order('created_at', { ascending: false })
         .limit(3)
 

@@ -15,6 +15,7 @@ export default function MyReportsList({
 }) {
   const [reports, setReports] = useState<Report[]>(allReports)
   const [realtimeConnected, setRealtimeConnected] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     setReports(allReports)
@@ -24,9 +25,16 @@ export default function MyReportsList({
     const supabase = createClient()
     let active = true
     ensureAnonymousUser().then(async (user) => {
-      const { data } = await supabase.from('reports').select('*').eq('citizen_id', user.id).order('created_at', { ascending: false })
+      const { data, error } = await supabase.from('reports').select('*').order('created_at', { ascending: false })
+      if (error) {
+        if (active) setLoadError(error.message)
+        return
+      }
+      if (active) setLoadError(null)
       if (active && data) setReports(data as Report[])
-    }).catch(() => undefined)
+    }).catch((error) => {
+      if (active) setLoadError(error?.message ?? 'Unable to establish a citizen session.')
+    })
     const channel = supabase
       .channel('realtime_my_reports')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, async (payload) => {
@@ -84,10 +92,10 @@ export default function MyReportsList({
       </div>
 
       {/* Show query error state distinctly from an empty result */}
-      {queryError ? (
+      {queryError || loadError ? (
         <div className="text-center py-12 bg-red-50 rounded-3xl border border-red-200 p-6 shadow-sm">
           <p className="text-red-700 font-bold text-sm">Failed to load reports</p>
-          <p className="text-red-500 text-xs mt-1">Database error: {queryError}</p>
+          <p className="text-red-500 text-xs mt-1">Database error: {queryError || loadError}</p>
           <p className="text-red-400 text-xs mt-2">Check your Supabase connection and RLS policies.</p>
         </div>
       ) : reports.length === 0 ? (

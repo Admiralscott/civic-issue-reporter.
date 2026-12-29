@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 import DepartmentIssueQueue from '@/components/department/DepartmentIssueQueue'
@@ -33,6 +34,21 @@ export default async function DepartmentQueuePage({
         Please sign in to access the department queue.
       </div>
     )
+  }
+
+  // Keep department staff on their own queue. Otherwise a staff member can
+  // open another department URL and see a misleading empty queue because RLS
+  // correctly filters that department's reports out.
+  if ((user as any).role === 'department' || (user as any).user_metadata?.role === 'department') {
+    const { data: staffProfile } = await supabase
+      .from('users')
+      .select('department_id')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    if (staffProfile?.department_id && staffProfile.department_id !== params.deptId) {
+      redirect(`/queue/${staffProfile.department_id}`)
+    }
   }
 
   const isUnassigned = params.deptId === 'unassigned'

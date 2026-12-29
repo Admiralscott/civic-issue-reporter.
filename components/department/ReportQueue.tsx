@@ -22,7 +22,7 @@ export default function ReportQueue({
   userDeptName?: string | null
 }) {
   const [reports, setReports] = useState<(Report & { departments?: { name: string } | null })[]>(initialReports)
-  const [scope, setScope] = useState<'my' | 'all'>(userDeptId ? 'my' : 'all')
+  const [scope, setScope] = useState<'my' | 'all'>('all')
   const [filter, setFilter] = useState<typeof FILTERS[number]>('all')
   const router = useRouter()
 

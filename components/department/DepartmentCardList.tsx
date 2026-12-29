@@ -43,6 +43,7 @@ export default function DepartmentCardList({
   const [error, setError] = useState<string | null>(null)
   const [realtimeConnected, setRealtimeConnected] = useState(false)
 
+
   // Realtime subscription for live reports and status updates.
   // FIX: always call setReports(data) when data is non-null, even if the array is empty.
   //      The old `if (data && data.length > 0)` guard preserved stale state when the result
