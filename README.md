@@ -1,70 +1,66 @@
 # CivicTrack — Civic Issue Reporting & Resolution Platform
 
-CivicTrack is a web-based civic issue reporting platform that connects citizens with government/department teams through a structured, location-aware and real-time workflow.
+CivicTrack is a web platform that connects citizens with municipal departments through a structured, location-aware and realtime workflow.
 
-Citizens can submit civic issues with descriptions, categories, photos and location information. Department users can process reports, update their status and provide resolution information. Administrators have separate overview, department-management and analytics areas.
+Citizens report civic issues (potholes, garbage, street lights, drainage, water, sanitation) with a category, description, photos and a map location — **no account or password required**. Department staff work through a department-specific queue, update report status and attach resolution proof. Administrators get a city-wide overview, department management and analytics.
 
-> **Project status:** Academic/working project. The repository contains the implemented web application and a separate AI/ML service prototype. The FastAPI service exposes image classification and AI chat-intake endpoints. Automatic image-classification integration into the citizen form should only be considered complete where it is enabled in the deployed build.
+> **Project status:** academic / working project. The Citizen and Executive portals are deployed from this one repository.
 
 ---
 
 ## 1. Problem Statement
 
-Civic complaints are commonly received through fragmented channels such as phone calls, messages, social media and in-person visits. This can make it difficult to capture complete issue information, identify exact locations, route complaints to the correct department, track progress and communicate updates.
+Civic complaints arrive through fragmented channels such as phone calls, messages, social media and in-person visits. That makes it hard to capture complete information, find the exact location, route the issue to the right department, track progress and keep the citizen informed.
 
-CivicTrack addresses this by providing a centralized digital workflow:
+CivicTrack replaces that with one digital workflow:
 
-\`\`\`
-Citizen
+```
+Citizen opens the portal (anonymous session)
    ↓
-Issue Report + Photo + Location
+Issue report + photos + location
    ↓
-Central Database / PostGIS
+Supabase: PostgreSQL / PostGIS / Storage
    ↓
-Department Queue
+Routed to a department by category
    ↓
-Status Updates + Resolution Evidence
+Department queue → status updates + notes + resolution proof
    ↓
-Citizen Tracking
+Citizen notification + realtime tracking
    ↓
-Realtime Updates + Admin Analytics
-\`\`\`
+Admin oversight and analytics
+```
 
 ---
 
 ## 2. Main Features
 
-### Citizen Portal
+### Citizen Portal (public, no sign-up)
 
-- Account registration and sign-in using Supabase Auth
-- Civic issue reporting
-- Title and description capture
-- Issue category selection
-- Photo/evidence upload
-- Location selection through an interactive map/location picker
-- My Reports view
-- Report status tracking
-- Map-based civic report view
-- Upvote/report engagement functionality
-- Notifications
+- Anonymous Supabase session created automatically on first visit
+- Landing page after entry: hero, service cards, statistics strip, "how it works", recent activity and department overview
+- Report form: title, description, category, up to three photos, GPS or map-pin location (Leaflet + OpenStreetMap, Nominatim reverse geocoding)
+- Offline queue for submissions made without a connection
+- **My Requests / Community Reports** feed with live status updates
+- Status timeline per report, including resolution proof
+- Community map of reports
+- Upvotes
+- Notification bell and drawer (a notification is created on every status change)
 
 ### Department Portal
 
-- Department-specific report queue
-- Report processing
-- Priority-oriented report handling
-- Status updates
-- Status/history records
-- Notes and resolution information
-- Resolution/proof photo support where implemented
-- Realtime refresh of relevant report information
+- Department-wise report queue (staff are kept on their own department's queue)
+- Status workflow: `pending → acknowledged → in_progress → resolved → closed`, plus `reopened`
+- Status updates with notes and optional resolution photo; every change is written to `status_history`
+- Cross-department lock banner and a live coordination panel
+- Realtime refresh of the queue
 
-### Admin Portal
+### Admin / Executive Portal
 
-- Report overview
+- Sign-in at `/auth/admin`; the admin layout verifies the role in the database
+- Report overview and registry
 - Department management
-- Analytics
-- Role-aware administrative access
+- Analytics charts (Recharts)
+- Logout
 
 ---
 
@@ -72,529 +68,256 @@ Realtime Updates + Admin Analytics
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 14, React 18 |
+| Frontend | Next.js 14 (App Router), React 18 |
 | Language | TypeScript |
-| UI | Tailwind CSS |
+| UI | Tailwind CSS, Lucide React |
 | PWA | @ducanh2912/next-pwa |
 | Forms | React Hook Form + Zod |
-| Backend/BaaS | Supabase |
-| Authentication | Supabase Auth |
-| Database | PostgreSQL |
-| Geospatial | PostGIS |
+| Backend / BaaS | Supabase |
+| Auth | Supabase Auth (anonymous sessions for citizens, email sign-in for staff) |
+| Database | PostgreSQL + PostGIS |
 | Storage | Supabase Storage |
-| Realtime | Supabase Realtime |
-| Maps | Leaflet |
-| Map data | OpenStreetMap |
+| Realtime | Supabase Realtime (Postgres changes) |
+| Maps | Leaflet, OpenStreetMap |
 | Geocoding | Nominatim |
 | Charts | Recharts |
-| Icons | Lucide React |
-| AI API | FastAPI |
-| Image ML | PyTorch + Torchvision |
-| Image model | ResNet18 |
-| AI chat | Anthropic Claude |
-| Deployment workflow | GitHub + Vercel |
+| Deployment | GitHub → Vercel |
 
-The frontend dependencies and versions are defined in \`package.json\`.
+Exact versions are in `package.json`.
 
 ---
 
 ## 4. System Architecture
 
-\`\`\`
-                         CIVICTRACK
-                              |
-        +---------------------+---------------------+
-        |                     |                     |
-  Citizen Portal       Department Portal      Admin Portal
-        |                     |                     |
-        +---------------------+---------------------+
-                              |
-                       Supabase Platform
-                              |
-       +----------------------+----------------------+
-       |                      |                      |
-  Supabase Auth       PostgreSQL / PostGIS       Storage
-                              |
-                         Realtime Events
-                              |
-                  Reports / Status / Notifications
-                              |
-                       FastAPI ML Service
-                         /             \\
-                  /classify           /chat
-                      |                  |
-                 ResNet18          Claude Intake
-\`\`\`
+```
+                     CIVICTRACK (one Next.js 14 codebase)
+                                   |
+          +------------------------+------------------------+
+          |                        |                        |
+   Citizen Portal          Department Portal         Admin / Executive
+   (public, anonymous)     (staff sign-in)           (admin sign-in)
+          |                        |                        |
+          +------------------------+------------------------+
+                                   |
+                           Supabase Platform
+                                   |
+        +-------------+------------+------------+-------------+
+        |             |            |            |             |
+      Auth     PostgreSQL/PostGIS  RLS       Storage       Realtime
+```
 
-The Next.js application separates the major application surfaces into:
+The app is split into three route groups:
 
-- \`app/(citizen)\` — citizen-facing pages
-- \`app/(department)\` — department workflow
-- \`app/(admin)\` — administrative pages
+- `app/(citizen)` — home, report, my-reports, map
+- `app/(department)` — queue and report detail
+- `app/(admin)` — overview, departments, analytics
 
-Middleware is used for surface/role-aware routing.
+`middleware.ts` selects the surface and enforces routing:
+
+- Hostname decides the portal on Vercel (Citizen vs Executive deployments); `NEXT_PUBLIC_APP_SURFACE` and the port (`3000` / `3001`) decide it locally.
+- Citizen routes are open to anonymous sessions; staff and admin routes redirect to `/auth/admin` when there is no valid session.
 
 ---
 
 ## 5. Core Reporting Workflow
 
-### Step 1 — Authentication
-The citizen signs in through Supabase Auth.
-
-### Step 2 — Capture the Issue
-The citizen enters a title and description, selects a category, attaches evidence and selects the issue location.
-
-### Step 3 — Store the Report
-Report data is stored in PostgreSQL through Supabase. Spatial information is supported with PostGIS, and uploaded files use storage.
-
-### Step 4 — Department Processing
-Reports are made available to the appropriate department workflow/queue.
-
-### Step 5 — Status Management
-Department users can process reports and update their status. Status history records provide a timeline of changes.
-
-### Step 6 — Resolution
-Resolution notes and proof information can be attached as part of the department workflow.
-
-### Step 7 — Citizen Tracking
-Citizens can view their submitted reports and follow their current status.
-
-### Step 8 — Realtime Synchronization
-Supabase Realtime is used for relevant report, status-history and notification changes.
-
-### Step 9 — Administration
-Administrators can access overview, department-management and analytics surfaces.
+1. **Open the portal.** The citizen lands on the home page; an anonymous Supabase session is created silently.
+2. **Capture the issue.** Category, description, photos and location (GPS or map pin).
+3. **Store and route.** The report is saved with its location and assigned to a department by category.
+4. **Department processing.** Staff see the report in their queue and move it through the status workflow.
+5. **Resolution.** Notes and proof photo are attached to the status update.
+6. **Notify and sync.** Each change writes a `status_history` row and a citizen notification; Supabase Realtime pushes updates to open screens.
+7. **Track.** The citizen follows progress in the feed, the timeline and the notification drawer.
+8. **Oversight.** Admins monitor all departments and view analytics.
 
 ---
 
 ## 6. Geospatial Features
 
-CivicTrack is location-aware.
-
-- **Leaflet** provides interactive maps.
-- **OpenStreetMap** provides map data.
-- **Nominatim** supports geocoding/search.
-- **PostGIS** provides spatial database capabilities.
-- The repository contains a location picker and citizen map components.
-
-This allows reports to be associated with geographic information and viewed spatially.
+- **Leaflet** renders the maps; **OpenStreetMap** provides tiles.
+- **Nominatim** reverse-geocodes the chosen point to an address.
+- **PostGIS** stores report locations for spatial queries.
+- The community map shows reports that are still active.
 
 ---
 
-## 7. Realtime Features
+## 7. Realtime
 
-Supabase Realtime is used with PostgreSQL change events.
-
-The application uses realtime functionality around:
-
-- \`reports\`
-- \`status_history\`
-- \`notifications\`
-
-Citizen and department components subscribe to relevant changes so that report information can propagate to the UI without requiring a complete manual page reload.
+Supabase Realtime (Postgres changes) is used on `reports`, `status_history` and `notifications`. The citizen feed, statistics strip, department queue, coordination panel and notification bell subscribe so changes appear without a manual reload.
 
 ---
 
-## 8. AI / ML Service
+## 8. Authentication, Roles and Security
 
-The AI service is located in:
+| Role | How they sign in | What they can do |
+|---|---|---|
+| Citizen | Anonymous Supabase session (automatic) | Create reports, view the community feed and map, track status, upvote |
+| Department staff | Email sign-in at `/auth/admin` | Work the queue of their own department, update status |
+| Admin | Email sign-in at `/auth/admin`, role checked in the database | City-wide oversight, any department |
 
-\`fastapi-service/\`
+Security layers:
 
-### Image Classification
+- PostgreSQL Row Level Security on all core tables
+- Role-aware middleware and a database role check in the admin layout
+- Status updates go through `app/api/reports/[id]/status`, which checks the caller's role and department
+- Secrets only in environment variables
 
-Endpoint:
+### Important: Row Level Security migration
 
-\`POST /classify\`
+`supabase/migrations/202612290001_secure_citizen_rls.sql` replaces the old public `SELECT` policy on `reports` (which exposes every report's description and photos to anyone with the public API key) with owner-scoped and staff-scoped read policies.
 
-Technology:
+It is **not applied automatically**. Review it first: after it runs, citizens see only their own reports, so the community feed and map need a deliberate decision (for example a limited public view of location, category and status). Apply it through the Supabase SQL editor or CLI once that is settled.
 
-- FastAPI
-- PyTorch
-- Torchvision
-- ResNet18
-- Pillow
+Deployment rules:
 
-The classifier returns:
-
-- predicted category;
-- human-readable label;
-- confidence score; and
-- scores for all configured categories.
-
-Supported categories:
-
-- \`road_damage\` — Road / Pothole Damage
-- \`water_leak\` — Water Leak / Flooding
-- \`electrical\` — Electrical Issue
-- \`garbage\` — Garbage / Illegal Dumping
-- \`graffiti\` — Graffiti / Vandalism
-- \`noise\` — Noise Complaint
-- \`emergency\` — Emergency
-- \`other\` — Other
-
-The classifier loads \`civic_classifier.pth\` when the trained weights file is available.
-
-### AI Chat Intake
-
-Endpoint:
-
-\`POST /chat\`
-
-The service uses the Anthropic API with Claude to help citizens describe local issues. When enough information is available, the service can return a suggested report structure containing:
-
-- title;
-- description; and
-- category.
-
-### Health Check
-
-Endpoint:
-
-\`GET /health\`
-
-Returns the service health/status response.
+1. Never expose `SUPABASE_SERVICE_ROLE_KEY` to the browser.
+2. Never commit real keys or secrets.
+3. Re-check RLS policies whenever tables or workflows change.
+4. Validate upload type and size in production.
+5. Avoid exposing unnecessary citizen information through public queries.
 
 ---
 
-## 9. Authentication and Security
+## 9. Database Concepts
 
-The project uses:
+Core tables:
 
-- Supabase Authentication;
-- PostgreSQL Row Level Security (RLS);
-- role-aware middleware/routing;
-- department-aware database access;
-- controlled database function privileges; and
-- environment variables for secrets.
-
-Important deployment rules:
-
-1. Never expose \`SUPABASE_SERVICE_ROLE_KEY\` to the browser.
-2. Never commit real API keys or secrets.
-3. Review RLS policies whenever tables/workflows change.
-4. Restrict database functions to the roles that require them.
-5. Validate uploaded file type and size in production.
-6. Configure FastAPI CORS for the actual production origins.
-7. Treat AI classifications and AI-generated report suggestions as assistance, not authoritative decisions.
-8. Avoid exposing unnecessary citizen personal information through public queries.
+- `users` — profiles, roles and department links
+- `departments`
+- `reports` — issue reports (category, description, location, photos, status, assigned department)
+- `report_upvotes`
+- `status_history` — timeline of status changes with notes and proof
+- `notifications`
 
 ---
 
-## 10. Database Concepts
+## 10. Project Structure
 
-The application works with core entities including:
-
-- \`users\` — application users, roles and department associations
-- \`departments\` — government/organizational departments
-- \`reports\` — civic issue reports
-- \`report_upvotes\` — report engagement/upvote records
-- \`status_history\` — report status-change history
-- \`notifications\` — user notifications
-
-PostGIS provides spatial database support for location-aware functionality.
-
----
-
-## 11. Project Structure
-
-\`\`\`
+```
 civic-issue-reporter/
-│
 ├── app/
-│   ├── (citizen)/
-│   │   ├── map/
-│   │   ├── my-reports/
-│   │   └── report/
-│   │
-│   ├── (department)/
-│   │   ├── queue/
-│   │   └── reports/
-│   │
-│   └── (admin)/
-│       ├── analytics/
-│       ├── departments/
-│       └── overview/
-│
+│   ├── (citizen)/        home, report, my-reports, map
+│   ├── (department)/     queue, reports/[id]
+│   ├── (admin)/          overview, departments, analytics
+│   ├── api/              reports, status, upvotes, departments
+│   └── auth/             admin sign-in, callback
 ├── components/
-│   ├── citizen/
-│   │   ├── LocationPickerModal.tsx
-│   │   ├── MapView.tsx
-│   │   ├── MyReportsList.tsx
-│   │   ├── NotificationBell.tsx
-│   │   ├── NotificationDrawer.tsx
-│   │   ├── ReportCard.tsx
-│   │   └── ReportForm.tsx
-│   │
-│   └── department/
-│       ├── ReportQueue.tsx
-│       └── StatusUpdateModal.tsx
-│
-├── fastapi-service/
-│   ├── main.py
-│   ├── models/
-│   │   └── classifier.py
-│   └── requirements.txt
-│
-├── lib/
+│   ├── citizen/          HeroSection, ServiceCards, StatsStrip, RecentReports,
+│   │                     ReportForm, LocationPickerModal, MapView, MyReportsList,
+│   │                     ReportCard, NotificationBell, NotificationDrawer
+│   ├── department/       DepartmentIssueQueue, ReportQueue, StatusUpdateModal,
+│   │                     DepartmentLockBanner, LiveCoordinationPanel
+│   ├── admin/            OverviewTable, DepartmentManager, AnalyticsCharts
+│   └── shared/           Navigation, StatusBadge, ReportTimelineModal
+├── lib/                  auth, client-auth, supabase clients, utils, types
+├── supabase/migrations/  SQL migrations (review before applying)
 ├── public/
 ├── middleware.ts
-├── next.config.mjs
-├── package.json
-├── tailwind.config.ts
-├── tsconfig.json
 └── .env.local.example
-\`\`\`
+```
 
 ---
 
-## 12. Getting Started
+## 11. Getting Started
 
 ### Prerequisites
 
-Install:
+- Node.js and npm
+- A Supabase project with PostGIS enabled and **Anonymous sign-ins** turned on (Authentication → Providers)
 
-- Node.js
-- npm
-- Python 3.x for the FastAPI service
-- A Supabase project
+### Install
 
-### Frontend
-
-\`\`\`bash
-git clone https://github.com/Admiralscott/civic-issue-reporter..git
-cd civic-issue-reporter.
+```bash
+git clone https://github.com/Admiralscott/civic-issue-reporter. civic-issue-reporter
+cd civic-issue-reporter
 npm install
-\`\`\`
+```
 
-Create your local environment file from \`.env.local.example\`.
+(The repository name ends with a period, so the clone command names the target folder explicitly.)
 
-Example:
+### Environment
 
-\`\`\`env
+Copy `.env.local.example` to `.env.local` and fill in:
+
+```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
+```
 
-ANTHROPIC_API_KEY=your-anthropic-key-here
-FASTAPI_URL=http://localhost:8000
-\`\`\`
+### Run
 
-Run the Next.js application:
-
-\`\`\`bash
-npm run dev
-\`\`\`
-
-The repository also provides separate development commands:
-
-\`\`\`bash
-npm run dev:citizen
-npm run dev:admin
-\`\`\`
-
-Build and run production:
-
-\`\`\`bash
+```bash
+npm run dev            # single dev server
+npm run dev:citizen    # Citizen surface on port 3000
+npm run dev:admin      # Executive surface on port 3001
 npm run build
 npm start
-\`\`\`
+```
 
 ---
 
-## 13. Running the FastAPI Service
+## 12. Deployment
 
-\`\`\`bash
-cd fastapi-service
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-\`\`\`
+The repository is deployed to Vercel as two projects from the same GitHub repo:
 
-Available endpoints:
+| Vercel project | Surface |
+|---|---|
+| `civictrack-citizen` | Citizen portal |
+| `civictrack-dashboard` | Executive / department portal |
 
-\`\`\`
-GET  /health
-POST /classify
-POST /chat
-\`\`\`
+Both use the same Supabase backend. Pushes to `main` build automatically. Middleware chooses the surface from the deployment hostname, so the two projects need their own stable domains.
+
+If a Vercel project has **Vercel Authentication** enabled for `.vercel.app` domains, visitors will see a Vercel login before the portal; disable it under *Deployment Protection* for the public Citizen portal.
 
 ---
 
-## 14. API Examples
+## 13. Design Goals
 
-### Health
-
-\`\`\`http
-GET /health
-\`\`\`
-
-Example:
-
-\`\`\`json
-{
-  "status": "ok",
-  "version": "1.0.0"
-}
-\`\`\`
-
-### Image Classification
-
-\`\`\`http
-POST /classify
-Content-Type: multipart/form-data
-\`\`\`
-
-Upload an image using the \`file\` form field.
-
-Response structure:
-
-\`\`\`json
-{
-  "category": "road_damage",
-  "label": "Road / Pothole Damage",
-  "confidence": 91.2,
-  "all_scores": {
-    "road_damage": 91.2
-  }
-}
-\`\`\`
-
-Actual scores depend on the image and model prediction.
-
-### Chat Intake
-
-\`\`\`http
-POST /chat
-Content-Type: application/json
-\`\`\`
-
-Example request:
-
-\`\`\`json
-{
-  "message": "There is a large pothole near the main road.",
-  "conversation_history": []
-}
-\`\`\`
-
-The service returns a conversational reply and may include a suggested report object.
+- **Accessibility** — reporting without sign-up
+- **Transparency** — citizens can follow every report
+- **Accountability** — status history and role-restricted updates
+- **Location awareness** — reports tied to exact places
+- **Realtime communication** — changes propagate without reloads
+- **Data-driven administration** — structured data and analytics
 
 ---
 
-## 15. Deployment Architecture
+## 14. Future Enhancements
 
-A typical deployment is:
-
-\`\`\`
-GitHub
-  ↓
-Vercel
-  ↓
-Next.js Application
-  ↓
-Supabase
-  ├── Auth
-  ├── PostgreSQL
-  ├── PostGIS
-  ├── Storage
-  └── Realtime
-
-FastAPI ML Service
-  ├── /classify
-  └── /chat
-\`\`\`
-
-The Next.js application can be deployed through GitHub-to-Vercel workflows. The Python FastAPI service requires a Python-compatible hosting environment if deployed separately.
+- Apply and refine the RLS migration with a public, privacy-safe map view
+- Duplicate-report detection and hotspot clustering
+- Priority scoring wired into the department queue
+- Automatic sync of the offline queue on reconnect
+- Multilingual reporting and SMS/WhatsApp notifications
+- SLA monitoring
+- Stronger upload validation
+- Automated tests and CI checks
 
 ---
 
-## 16. Design Goals
+## 15. Optional: AI Service (experimental, not part of the core app)
 
-### Accessibility
-Provide a simple digital way for citizens to report local problems.
-
-### Transparency
-Allow citizens to follow the progress of submitted reports.
-
-### Accountability
-Create a structured workflow and status history for department processing.
-
-### Location Awareness
-Use geographic information to understand where issues occur.
-
-### Realtime Communication
-Propagate relevant report and status changes to connected interfaces.
-
-### Data-Driven Administration
-Provide structured civic data for monitoring and analytics.
-
-### AI Assistance
-Use image ML and conversational AI to assist with report intake and classification.
+`fastapi-service/` contains a standalone prototype (image classification and a chat-intake endpoint). It is not called by the Next.js app and is not required to run, deploy or use CivicTrack. The `ANTHROPIC_API_KEY` and `FASTAPI_URL` variables in `.env.local.example` are only for this module.
 
 ---
 
-## 17. Future Enhancements
+## 16. Academic Project Summary
 
-Possible future improvements include:
+**Project title:** CivicTrack — Civic Issue Reporting & Resolution Platform
 
-- full automatic image-classification integration in the citizen report form;
-- larger and more representative civic-image training datasets;
-- duplicate-report detection;
-- geospatial clustering and civic issue hotspot analysis;
-- multilingual citizen reporting;
-- SMS/WhatsApp notification integration;
-- advanced SLA monitoring;
-- richer administrative analytics;
-- stronger production-grade upload validation;
-- AI confidence thresholds and human review workflows;
-- automated unit/integration testing; and
-- CI/CD quality checks.
+**Domain:** Smart city / e-governance / web application / GIS
+
+**Objective:** a single platform where citizens report civic issues with structured details, photos and location, while department staff process and resolve them through a role-based workflow with realtime tracking.
+
+**Key technologies:** Next.js, React, TypeScript, Tailwind CSS, Supabase (Auth, PostgreSQL, PostGIS, Storage, Realtime), Leaflet, OpenStreetMap, Nominatim, Recharts, Vercel.
 
 ---
 
-## 18. Academic Project Summary
+## 17. Repository
 
-**Project Title:** CivicTrack — AI-Assisted Civic Issue Reporting & Resolution Platform
-
-**Domain:** Smart City / E-Governance / Web Application / AI / GIS
-
-**Objective:**  
-To provide a centralized platform where citizens can report civic issues with structured descriptions, evidence and location data, while department users can process, update and resolve those reports through a role-based workflow.
-
-**Core workflow:**
-
-\`\`\`
-Authenticate
-    ↓
-Report Civic Issue
-    ↓
-Category + Description + Photo + Location
-    ↓
-Supabase / PostgreSQL / PostGIS
-    ↓
-Department Queue
-    ↓
-Process + Update Status
-    ↓
-Resolution / Proof
-    ↓
-Realtime Synchronization
-    ↓
-Citizen Tracking + Admin Analytics
-\`\`\`
-
-**Key technologies:** Next.js, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, PostGIS, Leaflet, OpenStreetMap, Nominatim, FastAPI, PyTorch, Torchvision, ResNet18 and Anthropic Claude.
-
----
-
-## 19. Repository
-
-GitHub repository:
-
-**Admiralscott/civic-issue-reporter.**
-
-The repository contains the CivicTrack source code, frontend application, citizen/department/admin surfaces and FastAPI AI/ML service.
+GitHub: **Admiralscott/civic-issue-reporter.**
 
 ## License
 
-No explicit open-source license is currently declared in this repository. Add a license file if you intend to distribute the project under specific reuse terms.
+No explicit open-source license is declared. Add a license file if you intend to distribute the project under specific reuse terms.
